@@ -1,0 +1,4 @@
+# Unsigned sample JWTs (alg none, no signature) from the live skill. Written by mirror_skill.py.
+skills/redwood-agent-supply/SKILL.md:jwt:883
+skills/redwood-agent-supply/SKILL.md:jwt:928
+skills/redwood-agent-supply/SKILL.md:jwt:949
