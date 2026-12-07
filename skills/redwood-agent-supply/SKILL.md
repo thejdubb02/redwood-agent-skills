@@ -396,6 +396,52 @@ Example inputs:
 }
 ```
 
+### `sploitly-quantum-check`: Quantum readiness check
+
+For 1 to 10 public websites: does the HTTPS key exchange use post-quantum (hybrid X25519MLKEM768) or classical crypto, with TLS version, certificate signature type and a plain fix note per site. Key exchange on port 443 only. The answer comes back in the same request once payment settles.
+
+- Price: $0.02 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/sploitly-quantum-check`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/sploitly-quantum-check`
+
+Input schema:
+
+```json
+{
+  "properties": {
+    "hosts": {
+      "description": "1 to 10 public host names or https URLs, for example cloudflare.com.",
+      "example": [
+        "pq-hybrid.willhitestrategy.org"
+      ],
+      "items": {
+        "maxLength": 300,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "hosts"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "hosts": [
+    "pq-hybrid.willhitestrategy.org"
+  ]
+}
+```
+
 ### `utility-agent-settings-audit`: Agent settings audit
 
 Check a Claude Code settings file, .mcp.json or Codex config.toml for broad permissions, bypass modes, weak deny rules, stored secrets and unpinned MCP servers, with a SHA-256 output digest. Retention: the file is stored until delivery (longer while a payment is under review), then replaced by its SHA-256 digest; an unpaid quote's file is dropped an hour after expiry. Daily database backups keep copies for up to 14 days. Rotate any secret you send.
