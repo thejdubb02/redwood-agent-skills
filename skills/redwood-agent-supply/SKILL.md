@@ -638,6 +638,52 @@ Example inputs:
 }
 ```
 
+### `utility-cloudflare-dependency-check`: Cloudflare dependency check
+
+For 1 to 5 host names: does each one depend on Cloudflare (DNS, proxied web traffic, Email Routing), and does any name point straight at a server outside Cloudflare, exposing it. A status and plain note per host from public DNS, with counts. No IP addresses are returned. The answer comes back in the same request once payment settles.
+
+- Price: $0.02 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-cloudflare-dependency-check`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-cloudflare-dependency-check`
+
+Input schema:
+
+```json
+{
+  "properties": {
+    "hosts": {
+      "description": "1 to 5 public host names or https URLs you run, for example www.example.com.",
+      "example": [
+        "pq-hybrid.willhitestrategy.org"
+      ],
+      "items": {
+        "maxLength": 300,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "hosts"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "hosts": [
+    "pq-hybrid.willhitestrategy.org"
+  ]
+}
+```
+
 ### `utility-cron-schedule-eval`: Cron schedule evaluator
 
 Deterministic check of a 5-field cron expression in an IANA time zone: syntax verdict, the next 1 to 50 runs in UTC and local time with daylight saving handled, shortest and longest interval, SHA-256 output digest.
