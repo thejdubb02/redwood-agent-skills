@@ -959,6 +959,71 @@ Example inputs:
 }
 ```
 
+### `utility-evm-address-check`: EVM address poisoning check
+
+Offline check of an EVM address before sending: hex shape, EIP-55 checksum, zero, burn and precompile addresses, and address-poisoning lookalikes that share the first and last 3, 4 or 5 hex characters with your known counterparties. Does not check on-chain history or sanctions lists. Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
+
+- Price: $0.01 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-evm-address-check`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-evm-address-check`
+
+Input schema:
+
+```json
+{
+  "example": {
+    "address": "0x7a250D6B2E9f41C87a3b5E0d2f6C9a14b7E891f3",
+    "known_addresses": [
+      "0x7A25c8e94B1D03F6a5E2d9c7B18F4e06A3D591F3",
+      "0x1111111111111111111111111111111111111111"
+    ]
+  },
+  "properties": {
+    "address": {
+      "description": "Target EVM address about to receive funds.",
+      "example": "0x7a250D6B2E9f41C87a3b5E0d2f6C9a14b7E891f3",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "known_addresses": {
+      "description": "Optional known or previous counterparty addresses to compare for lookalikes.",
+      "example": [
+        "0x7A25c8e94B1D03F6a5E2d9c7B18F4e06A3D591F3",
+        "0x1111111111111111111111111111111111111111"
+      ],
+      "items": {
+        "description": "Known or previous counterparty address.",
+        "example": "0x7A25c8e94B1D03F6a5E2d9c7B18F4e06A3D591F3",
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 0,
+      "type": "array"
+    }
+  },
+  "required": [
+    "address"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "address": "0x7a250D6B2E9f41C87a3b5E0d2f6C9a14b7E891f3",
+  "known_addresses": [
+    "0x7A25c8e94B1D03F6a5E2d9c7B18F4e06A3D591F3",
+    "0x1111111111111111111111111111111111111111"
+  ]
+}
+```
+
 ### `utility-github-actions-audit`: GitHub Actions security audit
 
 Static security audit of a .github/workflows/*.yml file with line numbers: unpinned actions, pull_request_target checkouts, script injection, broad permissions, secrets: inherit, risky shell pipes and hardcoded secrets, with a SHA-256 digest. Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
@@ -1678,6 +1743,67 @@ Example inputs:
 ```json
 {
   "sql": "WITH active AS (SELECT id FROM accounts) SELECT id FROM active;"
+}
+```
+
+### `utility-x402-payment-verify`: x402 payment header verifier
+
+Offline check of an x402 v1/v2 exact EVM payment header against the seller's requirements: decode, scheme, network, asset, payTo, amount, time window, nonce, EIP-712 digest and recovered signer. Does not check balances or on-chain nonce use (that needs a facilitator /verify). Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
+
+- Price: $0.01 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-x402-payment-verify`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-x402-payment-verify`
+
+Input schema:
+
+```json
+{
+  "example": {
+    "now_unix": 1765238000,
+    "payment_header": "eyJ4NDAyVmVyc2lvbiI6MiwiYWNjZXB0ZWQiOnsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwiYW1vdW50IjoiMTAwMDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsInBheVRvIjoiMHgxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9fSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDQwOWFmNTk2MWUxYjYwMTkyNGUyMTBlNzIyZWM0MjczZWI2YzYzMDU1NGNjNDIzZjc0ZmZlOTA0ZGRmOTYzOGUyZjgzMDAyYTE3MDdjZDA0NWM0NDVmMmMwNTcxOWUxZWE5NzgyOTg4OGIxZWZjZGNhNmNkMmYyMjA4ODVlNjM3MWIiLCJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGE1MzVkN0MxZTcyMzdmM0JCY0QwNzk0QTljNTAyNDA0M2E1QzRBMUYiLCJ0byI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsInZhbHVlIjoiMTAwMDAiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTc2NTIzODQwMCIsIm5vbmNlIjoiMHg2OTgwNzFiNmExYmQxMzZkMjUxMGYyZmNlZDU0Y2YyNDM5MWRiNTMyZDNiYTZjMzc2ZTc5YjI4ZThhNTAxYmZhIn19fQ==",
+    "requirements": "{\"scheme\":\"exact\",\"network\":\"eip155:84532\",\"amount\":\"10000\",\"asset\":\"0x036CbD53842c5426634e7929541eC2318f3dCF7e\",\"payTo\":\"0x1111111111111111111111111111111111111111\",\"maxTimeoutSeconds\":300,\"extra\":{\"name\":\"USDC\",\"version\":\"2\"}}"
+  },
+  "properties": {
+    "now_unix": {
+      "description": "Optional unix time to check validAfter and validBefore against (default: now).",
+      "example": 1765238000,
+      "maximum": 253402300799,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "payment_header": {
+      "description": "x402 X-PAYMENT (v1) or PAYMENT-SIGNATURE (v2) header value: base64 JSON with an EIP-3009 authorization.",
+      "example": "eyJ4NDAyVmVyc2lvbiI6MiwiYWNjZXB0ZWQiOnsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwiYW1vdW50IjoiMTAwMDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsInBheVRvIjoiMHgxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9fSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDQwOWFmNTk2MWUxYjYwMTkyNGUyMTBlNzIyZWM0MjczZWI2YzYzMDU1NGNjNDIzZjc0ZmZlOTA0ZGRmOTYzOGUyZjgzMDAyYTE3MDdjZDA0NWM0NDVmMmMwNTcxOWUxZWE5NzgyOTg4OGIxZWZjZGNhNmNkMmYyMjA4ODVlNjM3MWIiLCJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGE1MzVkN0MxZTcyMzdmM0JCY0QwNzk0QTljNTAyNDA0M2E1QzRBMUYiLCJ0byI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsInZhbHVlIjoiMTAwMDAiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTc2NTIzODQwMCIsIm5vbmNlIjoiMHg2OTgwNzFiNmExYmQxMzZkMjUxMGYyZmNlZDU0Y2YyNDM5MWRiNTMyZDNiYTZjMzc2ZTc5YjI4ZThhNTAxYmZhIn19fQ==",
+      "maxLength": 16384,
+      "minLength": 1,
+      "type": "string",
+      "x-preserve-whitespace": true
+    },
+    "requirements": {
+      "description": "The seller's PaymentRequirements as JSON text (one entry of accepts), up to 8192 bytes.",
+      "example": "{\"scheme\":\"exact\",\"network\":\"eip155:84532\",\"amount\":\"10000\",\"asset\":\"0x036CbD53842c5426634e7929541eC2318f3dCF7e\",\"payTo\":\"0x1111111111111111111111111111111111111111\",\"maxTimeoutSeconds\":300,\"extra\":{\"name\":\"USDC\",\"version\":\"2\"}}",
+      "maxLength": 8192,
+      "minLength": 2,
+      "type": "string",
+      "x-preserve-whitespace": true
+    }
+  },
+  "required": [
+    "payment_header",
+    "requirements"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "now_unix": 1765238000,
+  "payment_header": "eyJ4NDAyVmVyc2lvbiI6MiwiYWNjZXB0ZWQiOnsic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwiYW1vdW50IjoiMTAwMDAiLCJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsInBheVRvIjoiMHgxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwibWF4VGltZW91dFNlY29uZHMiOjMwMCwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9fSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDQwOWFmNTk2MWUxYjYwMTkyNGUyMTBlNzIyZWM0MjczZWI2YzYzMDU1NGNjNDIzZjc0ZmZlOTA0ZGRmOTYzOGUyZjgzMDAyYTE3MDdjZDA0NWM0NDVmMmMwNTcxOWUxZWE5NzgyOTg4OGIxZWZjZGNhNmNkMmYyMjA4ODVlNjM3MWIiLCJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGE1MzVkN0MxZTcyMzdmM0JCY0QwNzk0QTljNTAyNDA0M2E1QzRBMUYiLCJ0byI6IjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMSIsInZhbHVlIjoiMTAwMDAiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTc2NTIzODQwMCIsIm5vbmNlIjoiMHg2OTgwNzFiNmExYmQxMzZkMjUxMGYyZmNlZDU0Y2YyNDM5MWRiNTMyZDNiYTZjMzc2ZTc5YjI4ZThhNTAxYmZhIn19fQ==",
+  "requirements": "{\"scheme\":\"exact\",\"network\":\"eip155:84532\",\"amount\":\"10000\",\"asset\":\"0x036CbD53842c5426634e7929541eC2318f3dCF7e\",\"payTo\":\"0x1111111111111111111111111111111111111111\",\"maxTimeoutSeconds\":300,\"extra\":{\"name\":\"USDC\",\"version\":\"2\"}}"
 }
 ```
 
