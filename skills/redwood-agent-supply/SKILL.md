@@ -684,6 +684,271 @@ Example inputs:
 }
 ```
 
+### `utility-creator-metrics`: Creator metrics and shape check
+
+Estimates from whole-number counts only (no handle, name or URL): engagement rate, reach, cost and media value per post, 30-day follower growth, posting cadence, and a 0 to 100 follower shape score with named signals. Every constant used is returned. The shape score is a rule check, not proof. Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
+
+- Price: $0.02 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-creator-metrics`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-creator-metrics`
+
+Input schema:
+
+```json
+{
+  "example": {
+    "avg_comments": 60,
+    "avg_likes": 1500,
+    "avg_views": 35000,
+    "follower_history": [
+      {
+        "days_ago": 0,
+        "followers": 50000
+      },
+      {
+        "days_ago": 30,
+        "followers": 46000
+      }
+    ],
+    "followers": 50000,
+    "following": 300,
+    "platform": "tiktok",
+    "post_count": 120,
+    "posts": [
+      {
+        "comments": 70,
+        "days_ago": 1,
+        "likes": 1600,
+        "views": 36000
+      },
+      {
+        "comments": 50,
+        "days_ago": 8,
+        "likes": 1400,
+        "views": 34000
+      }
+    ]
+  },
+  "properties": {
+    "avg_comments": {
+      "description": "Average comments per post (optional).",
+      "example": 60,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "avg_likes": {
+      "description": "Average likes per post (optional).",
+      "example": 1500,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "avg_saves": {
+      "description": "Average saves per post (optional).",
+      "example": 0,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "avg_shares": {
+      "description": "Average shares per post (optional).",
+      "example": 0,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "avg_views": {
+      "description": "Average views per post (optional).",
+      "example": 35000,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "follower_history": {
+      "description": "Optional follower counts by day, up to 100, for 30-day growth.",
+      "example": [
+        {
+          "days_ago": 0,
+          "followers": 50000
+        },
+        {
+          "days_ago": 30,
+          "followers": 46000
+        }
+      ],
+      "items": {
+        "properties": {
+          "days_ago": {
+            "description": "Days before the newest data point (0 is today).",
+            "example": 30,
+            "maximum": 3650,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "followers": {
+            "description": "Follower count on that day.",
+            "example": 50000,
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days_ago",
+          "followers"
+        ],
+        "type": "object"
+      },
+      "maxItems": 100,
+      "minItems": 0,
+      "type": "array"
+    },
+    "followers": {
+      "description": "Follower count (whole number, at least 1).",
+      "example": 50000,
+      "maximum": 10000000000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "following": {
+      "description": "Accounts followed (optional).",
+      "example": 300,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "platform": {
+      "description": "Platform name, one of: tiktok, instagram, youtube, twitch, reddit, x, kick, pinterest.",
+      "enum": [
+        "tiktok",
+        "instagram",
+        "youtube",
+        "twitch",
+        "reddit",
+        "x",
+        "kick",
+        "pinterest"
+      ],
+      "example": "tiktok",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
+    "post_count": {
+      "description": "Total posts on the account (optional).",
+      "example": 120,
+      "maximum": 10000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "posts": {
+      "description": "Optional recent posts, up to 100; fills any average not sent.",
+      "example": [
+        {
+          "comments": 70,
+          "days_ago": 1,
+          "likes": 1600,
+          "views": 36000
+        },
+        {
+          "comments": 50,
+          "days_ago": 8,
+          "likes": 1400,
+          "views": 34000
+        }
+      ],
+      "items": {
+        "properties": {
+          "comments": {
+            "description": "Comments on the post.",
+            "example": 60,
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "days_ago": {
+            "description": "Days before the newest data point (0 is today).",
+            "example": 30,
+            "maximum": 3650,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "likes": {
+            "description": "Likes on the post.",
+            "example": 1500,
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "views": {
+            "description": "Views on the post.",
+            "example": 35000,
+            "maximum": 10000000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days_ago",
+          "views",
+          "likes",
+          "comments"
+        ],
+        "type": "object"
+      },
+      "maxItems": 100,
+      "minItems": 0,
+      "type": "array"
+    }
+  },
+  "required": [
+    "platform",
+    "followers"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "avg_comments": 60,
+  "avg_likes": 1500,
+  "avg_views": 35000,
+  "follower_history": [
+    {
+      "days_ago": 0,
+      "followers": 50000
+    },
+    {
+      "days_ago": 30,
+      "followers": 46000
+    }
+  ],
+  "followers": 50000,
+  "following": 300,
+  "platform": "tiktok",
+  "post_count": 120,
+  "posts": [
+    {
+      "comments": 70,
+      "days_ago": 1,
+      "likes": 1600,
+      "views": 36000
+    },
+    {
+      "comments": 50,
+      "days_ago": 8,
+      "likes": 1400,
+      "views": 34000
+    }
+  ]
+}
+```
+
 ### `utility-cron-schedule-eval`: Cron schedule evaluator
 
 Deterministic check of a 5-field cron expression in an IANA time zone: syntax verdict, the next 1 to 50 runs in UTC and local time with daylight saving handled, shortest and longest interval, SHA-256 output digest.
