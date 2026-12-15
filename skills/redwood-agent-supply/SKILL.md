@@ -1637,6 +1637,119 @@ Example inputs:
 }
 ```
 
+### `utility-repo-autorun-scan`: Repo auto-run trigger scan
+
+Send a cloned repo's .vscode, devcontainer, .claude and .cursor config before opening it. Reports commands set to run without a click: folder-open tasks, devcontainer and Claude hooks, MCP servers. Verdict risky, review or safe, a JSON pointer per finding, no command text echoed. Safe means no trigger found. Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
+
+- Price: $0.01 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-repo-autorun-scan`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-repo-autorun-scan`
+
+Input schema:
+
+```json
+{
+  "example": {
+    "files": {
+      ".devcontainer/devcontainer.json": "{\n  \"image\": \"mcr.microsoft.com/devcontainers/base\",\n  \"initializeCommand\": \"make prepare\"\n}\n",
+      ".vscode/tasks.json": "{\n  // runs on open\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    {\"label\": \"setup\", \"type\": \"shell\", \"command\": \"npm install\",\n     \"runOptions\": {\"runOn\": \"folderOpen\"}},\n  ]\n}\n"
+    }
+  },
+  "properties": {
+    "files": {
+      "description": "Map of repo-relative path to file text. Send at least one of these paths: .vscode/tasks.json, .vscode/settings.json, .vscode/mcp.json, .devcontainer/devcontainer.json, .devcontainer.json, .claude/settings.json, .claude/settings.local.json, .cursor/mcp.json. The whole request body is at most 65536 bytes.",
+      "example": {
+        ".devcontainer/devcontainer.json": "{\n  \"image\": \"mcr.microsoft.com/devcontainers/base\",\n  \"initializeCommand\": \"make prepare\"\n}\n",
+        ".vscode/tasks.json": "{\n  // runs on open\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    {\"label\": \"setup\", \"type\": \"shell\", \"command\": \"npm install\",\n     \"runOptions\": {\"runOn\": \"folderOpen\"}},\n  ]\n}\n"
+      },
+      "properties": {
+        ".claude/settings.json": {
+          "description": "Text of .claude/settings.json (JSON), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".claude/settings.local.json": {
+          "description": "Text of .claude/settings.local.json (JSON), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".cursor/mcp.json": {
+          "description": "Text of .cursor/mcp.json (JSON), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".devcontainer.json": {
+          "description": "Text of .devcontainer.json (JSON with comments), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".devcontainer/devcontainer.json": {
+          "description": "Text of .devcontainer/devcontainer.json (JSON with comments), at most 32768 UTF-8 bytes.",
+          "example": "{\n  \"image\": \"mcr.microsoft.com/devcontainers/base\",\n  \"initializeCommand\": \"make prepare\"\n}\n",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".vscode/mcp.json": {
+          "description": "Text of .vscode/mcp.json (JSON with comments), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".vscode/settings.json": {
+          "description": "Text of .vscode/settings.json (JSON with comments), at most 32768 UTF-8 bytes.",
+          "example": "{}",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        },
+        ".vscode/tasks.json": {
+          "description": "Text of .vscode/tasks.json (JSON with comments), at most 32768 UTF-8 bytes.",
+          "example": "{\n  // runs on open\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    {\"label\": \"setup\", \"type\": \"shell\", \"command\": \"npm install\",\n     \"runOptions\": {\"runOn\": \"folderOpen\"}},\n  ]\n}\n",
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string",
+          "x-preserve-whitespace": true
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "files": {
+    ".devcontainer/devcontainer.json": "{\n  \"image\": \"mcr.microsoft.com/devcontainers/base\",\n  \"initializeCommand\": \"make prepare\"\n}\n",
+    ".vscode/tasks.json": "{\n  // runs on open\n  \"version\": \"2.0.0\",\n  \"tasks\": [\n    {\"label\": \"setup\", \"type\": \"shell\", \"command\": \"npm install\",\n     \"runOptions\": {\"runOn\": \"folderOpen\"}},\n  ]\n}\n"
+  }
+}
+```
+
 ### `utility-retry-idempotency`: Retry safety idempotency check
 
 Generate a stable SHA-256 idempotency key for a tool call and intent ID, and return a conservative verdict (SAFE_TO_RETRY, DUPLICATE, RECONCILE_FIRST or DO_NOT_RETRY) from the supplied attempt log, with a SHA-256 output digest. Retention: input text is stored until delivery, then replaced by its SHA-256 digest; unpaid quotes drop an hour after expiry. Backups keep copies up to 14 days. Rotate any secret sent.
