@@ -1372,6 +1372,54 @@ Example inputs:
 }
 ```
 
+### `utility-ip-asn-lookup`: IP to ASN and network owner
+
+Send 1 to 20 IPv4 or IPv6 addresses; get back, for each, the AS number, network owner name, country and matched network range from the public domain iptoasn.com table, or not_found with a reason. Private, reserved and other special-purpose addresses are labelled as such. The answer carries the data snapshot's fetch time and SHA-256, and comes back in the same request once payment settles.
+
+- Price: $0.01 base price. Paid in USDC on Base over x402.
+- Delivery: The paid request returns the result inline when settlement and fulfillment finish.
+- Offer page: `https://redwoodagentsupply.com/offers/utility-ip-asn-lookup`
+- Sample output: `GET https://redwoodagentsupply.com/api/v1/catalog` or `GET https://redwoodagentsupply.com/offers/utility-ip-asn-lookup`
+
+Input schema:
+
+```json
+{
+  "properties": {
+    "addresses": {
+      "description": "1 to 20 IPv4 or IPv6 addresses, each once, with no prefix length, for example 8.8.8.8 or 2001:4860:4860::8888.",
+      "example": [
+        "192.0.2.1",
+        "8.8.8.8"
+      ],
+      "items": {
+        "maxLength": 45,
+        "minLength": 2,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "addresses"
+  ],
+  "type": "object"
+}
+```
+
+Example inputs:
+
+```json
+{
+  "addresses": [
+    "192.0.2.1",
+    "8.8.8.8"
+  ]
+}
+```
+
 ### `utility-json-schema-validate`: JSON Schema validator
 
 Validate one JSON document against a JSON Schema: send both as JSON text; get back a valid flag and sorted errors with JSON Pointer paths, with a SHA-256 output digest. Deterministic, a fixed keyword set with unsupported keywords refused, bounded regex.
